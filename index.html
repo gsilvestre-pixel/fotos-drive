@@ -9,38 +9,56 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root{--pri:#5C63A8;--ok:#188038;--bg:#f5f7fa;--card:#fff;--txt:#202124;--mut:#5f6368;--bd:#dadce0;--chip:#fff;--seg:#eef1f5}
-  @media (prefers-color-scheme: dark){:root{--bg:#121212;--card:#1e1e1e;--txt:#e8eaed;--mut:#9aa0a6;--bd:#3c4043;--chip:#2a2a2a;--seg:#2a2a2a}}
+  :root{--pri:#5C63A8;--pri-soft:#e9eaf6;--ok:#188038;--bg:#f5f7fa;--card:#fff;--txt:#202124;--mut:#5f6368;--bd:#dadce0;--hover:#eef0fa}
+  @media (prefers-color-scheme: dark){:root{--bg:#121212;--card:#1e1e1e;--txt:#e8eaed;--mut:#9aa0a6;--bd:#3c4043;--pri-soft:#2c2e45;--hover:#2a2c40}}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
   header{background:var(--pri);color:#fff;padding:14px 16px;font-size:18px;font-weight:600;position:sticky;top:0;z-index:5}
+  .logo{display:inline-flex;gap:5px;vertical-align:middle;margin-right:10px}
+  .logo i{width:11px;height:11px;border-radius:50%;background:#fff;display:block}
   main{padding:12px 16px 110px;max-width:600px;margin:auto}
   .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
   .btns{display:flex;gap:8px}
-  .btn{flex:1;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:600;background:#e9eaf6;color:var(--pri)}
-  .logo{display:inline-flex;gap:5px;vertical-align:middle;margin-right:10px}
-  .logo i{width:11px;height:11px;border-radius:50%;background:#fff;display:block}
+  .btn{flex:1;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:600;background:var(--pri-soft);color:var(--pri)}
   .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
   .thumb img{width:100%;height:100%;object-fit:cover}
   .thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:26px;height:26px;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
   input[type=search],textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:16px;font-family:inherit;background:var(--card);color:var(--txt)}
   textarea{min-height:110px;resize:vertical}
-  .tipos{display:flex;gap:6px;margin-bottom:10px;background:var(--seg);padding:4px;border-radius:10px}
-  .tipo{flex:1;border:0;border-radius:8px;padding:11px 6px;font-size:14px;font-weight:600;background:transparent;color:var(--mut)}
-  .tipo.sel{background:var(--card);color:var(--pri);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-  .codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
-  .code{border:1px solid var(--bd);background:var(--chip);color:var(--txt);border-radius:20px;padding:9px 14px;font-size:15px}
-  .code.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
   .muted{color:var(--mut);font-size:14px}
   .hide{display:none!important}
+
+  /* Selector de código */
+  .selbox{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;min-height:56px;cursor:pointer}
+  .selbox.open{border-color:var(--pri)}
+  .selbox .txt{flex:1;min-width:0}
+  .ph{color:var(--mut);font-size:16px}
+  .chev{color:var(--mut);font-size:18px;transition:transform .15s}
+  .selbox.open .chev{transform:rotate(180deg)}
+  .panel{margin-top:8px}
+  .items{margin-top:8px;border:1px solid var(--bd);border-radius:10px;max-height:330px;overflow:auto}
+  .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:var(--card);color:var(--txt);padding:11px 14px;font-family:inherit}
+  .item:last-child{border-bottom:0}
+  .item.sel{background:var(--hover)}
+  .cod{display:block;font-weight:700;font-size:16px}
+  .fic{display:block;color:var(--mut);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mas{padding:10px 14px;color:var(--mut);font-size:13px;text-align:center}
+
+  /* Observaciones rápidas */
+  .rapidas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .rap{border:1px solid var(--bd);background:var(--card);color:var(--txt);border-radius:18px;padding:8px 12px;font-size:14px;font-family:inherit}
+  .rap.sel{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:600}
+
   .save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
   .save button{width:100%;max-width:600px;display:block;margin:auto;border:0;border-radius:12px;padding:17px;font-size:18px;font-weight:700;background:var(--ok);color:#fff}
   .save button:disabled{background:#9aa0a6}
+
+  /* Barra de estado (única zona de mensajes) */
   .cola{background:#fef7e0;color:#7a5900;padding:10px 16px;font-size:14px;font-weight:600;position:sticky;top:51px;z-index:4}
+  .cola.ok{background:#e6f4ea;color:#137333}
   .cola.err{background:#fce8e6;color:#a50e0e}
-  .toast{position:fixed;left:16px;right:16px;top:70px;padding:14px;border-radius:10px;color:#fff;font-weight:600;text-align:center;z-index:9}
 </style>
 </head>
 <body>
@@ -61,33 +79,41 @@
 
   <div class="card">
     <h2>2. Código</h2>
-    <div id="tipos" class="tipos hide"></div>
-    <input id="buscar" type="search" placeholder="Buscar código…" oninput="pintarCodigos()">
-    <div id="codes" class="codes"><span class="muted">Cargando códigos…</span></div>
+    <div id="selBox" class="selbox" onclick="toggleLista()">
+      <div id="selTxt" class="txt"><span class="ph">Cargando códigos…</span></div>
+      <span class="chev">⌄</span>
+    </div>
+    <div id="panel" class="panel hide">
+      <input id="buscar" type="search" placeholder="Buscar por código o ficha…" oninput="pintarLista()" autocomplete="off">
+      <div id="items" class="items"></div>
+    </div>
   </div>
 
   <div id="obsCard" class="card hide">
-    <h2>3. Observaciones – <span id="codSel"></span></h2>
-    <textarea id="obs" placeholder="Escribe tus observaciones…"></textarea>
+    <h2>3. Observaciones</h2>
+    <div class="rapidas">
+      <button class="rap" data-t="Se realizó llamada telefónica a titular, pero no contestó la llamada">📵 No contesta</button>
+      <button class="rap" data-t="Se realizó llamada telefónica a titular, pero suena apagado">📴 Apagado</button>
+      <button class="rap" data-t="Se realizó llamada telefónica a titular, pero informó que no cuenta con disponibilidad por el Fenómeno del Niño">🌊 Sin disponibilidad</button>
+    </div>
+    <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas()"></textarea>
   </div>
 </main>
 
 <div class="save"><button id="btnSave" onclick="guardar()" disabled>SAVE</button></div>
-<div id="toast" class="toast hide"></div>
 
 <script>
   // URL del backend (Apps Script)
   const API = 'https://script.google.com/macros/s/AKfycbz9J9YwUPEAlNPK0d93sdzpMCbJ1Wp1QlVq7iqXYfkYvZCgu9SU1J1nqyxZlDg_Ct-Npw/exec';
+  const MAX_ITEMS = 150;   // filas visibles a la vez (rendimiento)
 
   let fotos = [];          // {file, url}
-  let grupos = [];         // [{tipo, codigos}]
-  let tipoAct = 0;
-  let tipo = null;
-  let codigo = null;       // siempre el CODIGO (nombre de carpeta)
-  let ficha = '';          // código de ficha, si se eligió por esa pestaña
-  let sel = '';            // botón marcado
+  let grupos = [];         // [{tipo, codigos, principal}] desde la hoja
+  let filas = [];          // [{c: CODIGO, f: FICHA, k: texto de búsqueda}]
+  let elegido = null;      // {c, f, tipo}
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-  // POST text/plain → sin preflight CORS
+  // ---------- API ----------
   let ultimaLlamada = 0;
   async function api(action, data = {}) {
     ultimaLlamada = Date.now();
@@ -96,8 +122,153 @@
     if (!j.ok) throw new Error(j.error);
     return j.data;
   }
-  // Despierta el servidor si lleva rato sin uso
   function despertar() { if (Date.now() - ultimaLlamada > 90000) api('ping').catch(() => {}); }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // ---------- Códigos ----------
+  function construirFilas() {
+    const g0 = grupos[0];
+    if (!g0) { filas = []; return; }
+    const g1 = grupos[1];
+    const fichaDe = {};
+    if (g1) g1.codigos.forEach((f, i) => {
+      const p = g1.principal && g1.principal[i];
+      if (p && !fichaDe[p]) fichaDe[p] = f;
+    });
+    filas = g0.codigos.map(c => ({ c, f: fichaDe[c] || '', k: (c + ' ' + (fichaDe[c] || '')).toLowerCase() }));
+  }
+
+  function cargarGrupos(g) {
+    grupos = g; construirFilas();
+    if (!elegido) pintarSeleccion();
+    if (!document.getElementById('panel').classList.contains('hide')) pintarLista();
+  }
+
+  try { const c = JSON.parse(localStorage.getItem('grupos2') || '[]'); if (c.length) cargarGrupos(c); } catch (e) {}
+  api('codigos').then(g => {
+    cargarGrupos(g);
+    try { localStorage.setItem('grupos2', JSON.stringify(g)); } catch (e) {}
+  }).catch(e => { if (!filas.length) document.getElementById('selTxt').innerHTML = '<span class="ph">Error: ' + esc(e.message) + '</span>'; });
+
+  function pintarSeleccion() {
+    const t = document.getElementById('selTxt');
+    t.innerHTML = elegido
+      ? '<span class="cod">' + esc(elegido.c) + '</span>' + (elegido.f ? '<span class="fic">Ficha ' + esc(elegido.f) + '</span>' : '')
+      : '<span class="ph">' + (filas.length ? 'Seleccionar código' : 'Cargando códigos…') + '</span>';
+  }
+
+  function toggleLista(abrir) {
+    const panel = document.getElementById('panel');
+    const open = abrir !== undefined ? abrir : panel.classList.contains('hide');
+    panel.classList.toggle('hide', !open);
+    document.getElementById('selBox').classList.toggle('open', open);
+    if (open) { pintarLista(); document.getElementById('buscar').focus(); }
+  }
+
+  function pintarLista() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase();
+    const box = document.getElementById('items');
+    const res = q ? filas.filter(r => r.k.includes(q)) : filas;
+    const vis = res.slice(0, MAX_ITEMS);
+    box.innerHTML = vis.map((r, i) =>
+      '<button class="item' + (elegido && elegido.c === r.c ? ' sel' : '') + '" data-i="' + i + '">' +
+      '<span class="cod">' + esc(r.c) + '</span>' +
+      (r.f ? '<span class="fic">Ficha ' + esc(r.f) + '</span>' : '') + '</button>').join('') +
+      (res.length > MAX_ITEMS ? '<div class="mas">Mostrando ' + MAX_ITEMS + ' de ' + res.length + ' · escribe para filtrar</div>' : '') +
+      (!res.length ? '<div class="mas">Sin resultados</div>' : '');
+    box.querySelectorAll('.item').forEach(b => b.onclick = () => {
+      const r = vis[+b.dataset.i];
+      // ¿Se encontró por la ficha y no por el código?
+      const porFicha = q && !r.c.toLowerCase().includes(q) && r.f.toLowerCase().includes(q);
+      elegir(r, porFicha ? 'CODIGO DE FICHA' : 'CODIGO');
+    });
+  }
+
+  function elegir(r, tipo) {
+    elegido = { c: r.c, f: r.f, tipo };
+    pintarSeleccion();
+    toggleLista(false);
+    document.getElementById('buscar').value = '';
+    document.getElementById('obsCard').classList.remove('hide');
+    validar();
+    despertar();
+  }
+
+  // ---------- Observaciones rápidas ----------
+  const rapidas = [...document.querySelectorAll('.rap')];
+  const frases = rapidas.map(b => b.dataset.t);
+  rapidas.forEach(b => b.onclick = () => {
+    const ta = document.getElementById('obs');
+    const actual = ta.value.trim();
+    // Reemplaza si está vacío o es otra frase rápida; si escribió algo propio, la agrega
+    ta.value = (!actual || frases.includes(actual)) ? b.dataset.t : actual + '\n' + b.dataset.t;
+    marcarRapidas();
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  });
+  function marcarRapidas() {
+    const v = document.getElementById('obs').value;
+    rapidas.forEach(b => b.classList.toggle('sel', v.includes(b.dataset.t)));
+  }
+
+  // ---------- Fotos ----------
+  ['cam', 'gal'].forEach(id => document.getElementById(id).addEventListener('change', e => {
+    [...e.target.files].forEach(f => fotos.push({ file: f, url: URL.createObjectURL(f) }));
+    e.target.value = '';
+    pintarFotos();
+  }));
+
+  // Fotos recibidas desde "Compartir"
+  (async () => {
+    if (!location.search.includes('shared=1') || !('caches' in window)) return;
+    const cache = await caches.open('compartido');
+    for (const req of await cache.keys()) {
+      const blob = await (await cache.match(req)).blob();
+      const f = new File([blob], 'compartida.jpg', { type: blob.type || 'image/jpeg' });
+      fotos.push({ file: f, url: URL.createObjectURL(f) });
+      await cache.delete(req);
+    }
+    history.replaceState(null, '', location.pathname);
+    pintarFotos();
+  })();
+
+  function pintarFotos() {
+    const t = document.getElementById('thumbs');
+    t.innerHTML = '';
+    fotos.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb';
+      d.innerHTML = '<img src="' + f.url + '"><button>✕</button>';
+      d.querySelector('button').onclick = () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); pintarFotos(); };
+      t.appendChild(d);
+    });
+    document.getElementById('nfotos').textContent = fotos.length ? fotos.length + ' foto(s)' : 'Sin fotos';
+    validar();
+  }
+
+  function validar() {
+    document.getElementById('btnSave').disabled = !(elegido && fotos.length);
+  }
+
+  // Reduce a máx 1600px y JPEG 75% → Blob liviano
+  function comprimir(file) {
+    return new Promise((ok, ko) => {
+      const img = new Image();
+      const u = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(b => b ? ok(b) : ko(new Error('No se pudo comprimir')), 'image/jpeg', 0.75);
+      };
+      img.onerror = () => ko(new Error('No se pudo leer la imagen'));
+      img.src = u;
+    });
+  }
 
   // ---------- Cola persistente (IndexedDB) ----------
   const DB = new Promise((ok, ko) => {
@@ -126,7 +297,6 @@
     fr.readAsDataURL(b);
   });
 
-  // Ejecuta tareas con N en paralelo
   async function enParalelo(items, n, fn) {
     let k = 0;
     const worker = async () => { while (k < items.length) await fn(items[k++]); };
@@ -134,6 +304,8 @@
   }
 
   let corriendo = false, reintento = null, ultimoError = '';
+  let msgOk = '', msgOkTimer = null;
+
   async function procesarCola() {
     if (corriendo) return;
     corriendo = true; clearTimeout(reintento); ultimoError = '';
@@ -148,7 +320,7 @@
         });
         await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId });
         await colaDel(j.id);
-        toast('✅ Subido a Drive: ' + j.codigo, true);
+        mostrarOk('✅ Guardado en Drive: ' + j.codigo + ' (' + j.urls.length + ' foto' + (j.urls.length > 1 ? 's' : '') + ')');
       }
     } catch (e) {
       ultimoError = navigator.onLine ? (e.message || String(e)) : 'Sin conexión';
@@ -158,135 +330,39 @@
     }
   }
 
-  async function estadoCola() {
+  function mostrarOk(m) {
+    msgOk = m; clearTimeout(msgOkTimer);
+    msgOkTimer = setTimeout(() => { msgOk = ''; estadoCola(); }, 5000);
+    estadoCola();
+  }
+
+  // Barra superior: único lugar de mensajes
+  async function estadoCola(aviso) {
     const jobs = await colaAll();
     const el = document.getElementById('cola');
-    if (!jobs.length) { el.classList.add('hide'); return; }
-    const fotosPend = jobs.reduce((n, j) => n + j.urls.filter(u => !u).length, 0);
-    el.classList.remove('hide');
-    el.classList.toggle('err', !!ultimoError);
-    el.textContent = ultimoError
-      ? '⚠️ ' + ultimoError + ' · ' + jobs.length + ' envío(s) en cola, se reintentará solo'
-      : '⏳ Subiendo en segundo plano: ' + jobs.length + ' envío(s), ' + fotosPend + ' foto(s) pendientes';
+    el.classList.remove('ok', 'err', 'hide');
+    if (aviso) { el.classList.add('err'); el.textContent = aviso; return; }
+    if (jobs.length) {
+      const fotosPend = jobs.reduce((n, j) => n + j.urls.filter(u => !u).length, 0);
+      if (ultimoError) {
+        el.classList.add('err');
+        el.textContent = '⚠️ ' + ultimoError + ' · ' + jobs.length + ' envío(s) en cola, se reintentará solo';
+      } else {
+        el.textContent = '⏳ Subiendo en segundo plano: ' + jobs.length + ' envío(s), ' + fotosPend + ' foto(s) pendientes';
+      }
+    } else if (msgOk) {
+      el.classList.add('ok'); el.textContent = msgOk;
+    } else {
+      el.classList.add('hide');
+    }
   }
 
   window.addEventListener('online', procesarCola);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) procesarCola(); });
-  window.addEventListener('beforeunload', e => { if (!document.getElementById('cola').classList.contains('hide')) e.preventDefault(); });
+  window.addEventListener('beforeunload', e => { if (corriendo) e.preventDefault(); });
   estadoCola(); procesarCola();
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-
-  // Códigos (con caché local para abrir rápido)
-  try { grupos = JSON.parse(localStorage.getItem('grupos2') || '[]'); } catch (e) {}
-  if (grupos.length) { pintarTipos(); pintarCodigos(); }
-  api('codigos').then(g => {
-    grupos = g; pintarTipos(); pintarCodigos();
-    try { localStorage.setItem('grupos2', JSON.stringify(g)); } catch (e) {}
-  }).catch(e => { if (!grupos.length) document.getElementById('codes').innerHTML = '<span class="muted">Error: ' + e.message + '</span>'; });
-
-  // Fotos recibidas desde "Compartir"
-  (async () => {
-    if (!location.search.includes('shared=1') || !('caches' in window)) return;
-    const cache = await caches.open('compartido');
-    for (const req of await cache.keys()) {
-      const res = await cache.match(req);
-      const blob = await res.blob();
-      const f = new File([blob], 'compartida.jpg', { type: blob.type || 'image/jpeg' });
-      fotos.push({ file: f, url: URL.createObjectURL(f) });
-      await cache.delete(req);
-    }
-    history.replaceState(null, '', location.pathname);
-    pintarFotos();
-  })();
-
-  function pintarTipos() {
-    const box = document.getElementById('tipos');
-    box.innerHTML = '';
-    box.classList.toggle('hide', grupos.length < 2);
-    grupos.forEach((g, i) => {
-      const b = document.createElement('button');
-      b.className = 'tipo' + (i === tipoAct ? ' sel' : '');
-      b.textContent = g.tipo;
-      b.onclick = () => { tipoAct = i; pintarTipos(); pintarCodigos(); };
-      box.appendChild(b);
-    });
-  }
-
-  function pintarCodigos() {
-    const q = document.getElementById('buscar').value.trim().toLowerCase();
-    const box = document.getElementById('codes');
-    const g = grupos[tipoAct];
-    if (!g) return;
-    const idx = [];
-    g.codigos.forEach((c, i) => { if (c.toLowerCase().includes(q)) idx.push(i); });
-    box.innerHTML = idx.length ? '' : '<span class="muted">Sin resultados</span>';
-    idx.forEach(i => {
-      const c = g.codigos[i];
-      const p = (g.principal && g.principal[i]) || c;
-      const b = document.createElement('button');
-      b.className = 'code' + (sel === g.tipo + '|' + c ? ' sel' : '');
-      b.textContent = c;
-      b.onclick = () => elegir(g.tipo, c, p);
-      box.appendChild(b);
-    });
-  }
-
-  function elegir(t, c, p) {
-    const esPrincipal = t === grupos[0].tipo;
-    tipo = t; codigo = p; ficha = esPrincipal ? '' : c; sel = t + '|' + c;
-    document.getElementById('codSel').textContent = esPrincipal ? c : c + ' → carpeta ' + p;
-    document.getElementById('obsCard').classList.remove('hide');
-    pintarCodigos();
-    validar();
-    despertar();
-    document.getElementById('obs').focus();
-  }
-
-  ['cam', 'gal'].forEach(id => document.getElementById(id).addEventListener('change', e => {
-    [...e.target.files].forEach(f => fotos.push({ file: f, url: URL.createObjectURL(f) }));
-    e.target.value = '';
-    pintarFotos();
-  }));
-
-  function pintarFotos() {
-    const t = document.getElementById('thumbs');
-    t.innerHTML = '';
-    fotos.forEach((f, i) => {
-      const d = document.createElement('div');
-      d.className = 'thumb';
-      d.innerHTML = '<img src="' + f.url + '"><button>✕</button>';
-      d.querySelector('button').onclick = () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); pintarFotos(); };
-      t.appendChild(d);
-    });
-    document.getElementById('nfotos').textContent = fotos.length ? fotos.length + ' foto(s)' : 'Sin fotos';
-    validar();
-  }
-
-  function validar() {
-    document.getElementById('btnSave').disabled = !(codigo && fotos.length);
-  }
-
-  // Reduce a máx 1600px y JPEG 75% → devuelve Blob liviano
-  function comprimir(file) {
-    return new Promise((ok, ko) => {
-      const img = new Image();
-      const u = URL.createObjectURL(file);
-      img.onload = () => {
-        const s = Math.min(1, 1600 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * s);
-        c.height = Math.round(img.height * s);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(u);
-        c.toBlob(b => b ? ok(b) : ko(new Error('No se pudo comprimir')), 'image/jpeg', 0.75);
-      };
-      img.onerror = () => ko(new Error('No se pudo leer la imagen'));
-      img.src = u;
-    });
-  }
-
-  // SAVE: comprime, deja en cola y libera la pantalla al instante
+  // ---------- SAVE ----------
   async function guardar() {
     const btn = document.getElementById('btnSave');
     btn.disabled = true;
@@ -296,18 +372,17 @@
       const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
       await colaPut({
         id: stamp + '_' + Math.random().toString(36).slice(2, 7),
-        tipo, codigo, ficha, stamp,
+        tipo: elegido.tipo, codigo: elegido.c, ficha: elegido.f, stamp,
         obs: document.getElementById('obs').value.trim(),
         fotos: blobs,
         urls: blobs.map(() => null),
         folderId: null
       });
-      toast('✅ Guardado. Subiendo en segundo plano…', true);
       reset();
       estadoCola();
       procesarCola();
     } catch (e) {
-      toast('❌ Error: ' + (e.message || e), false);
+      estadoCola('❌ Error al preparar fotos: ' + (e.message || e));
     }
     btn.textContent = 'SAVE';
     validar();
@@ -315,19 +390,11 @@
 
   function reset() {
     fotos.forEach(f => URL.revokeObjectURL(f.url));
-    fotos = []; codigo = null; tipo = null; ficha = ''; sel = '';
+    fotos = []; elegido = null;
     document.getElementById('obs').value = '';
     document.getElementById('buscar').value = '';
     document.getElementById('obsCard').classList.add('hide');
-    pintarFotos(); pintarCodigos();
-  }
-
-  function toast(msg, ok) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.background = ok ? '#188038' : '#d93025';
-    t.classList.remove('hide');
-    setTimeout(() => t.classList.add('hide'), 3500);
+    marcarRapidas(); pintarSeleccion(); pintarFotos();
   }
 </script>
 </body>
