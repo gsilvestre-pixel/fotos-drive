@@ -47,6 +47,9 @@
   .mas{padding:10px 14px;color:var(--mut);font-size:13px;text-align:center}
 
   /* Observaciones rápidas */
+  .modos{display:flex;gap:6px;margin-bottom:10px;background:var(--bg);padding:4px;border-radius:10px}
+  .modo{flex:1;border:0;border-radius:8px;padding:10px 6px;font-size:15px;font-weight:600;background:transparent;color:var(--mut);font-family:inherit}
+  .modo.sel{background:var(--pri);color:#fff}
   .rapidas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
   .rap{border:1px solid var(--bd);background:var(--card);color:var(--txt);border-radius:18px;padding:8px 12px;font-size:14px;font-family:inherit}
   .rap.sel{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:600}
@@ -91,10 +94,20 @@
 
   <div id="obsCard" class="card hide">
     <h2>3. Observaciones</h2>
-    <div class="rapidas">
+    <div class="modos">
+      <button class="modo sel" data-m="llamada">📞 Llamada</button>
+      <button class="modo" data-m="visita">🏠 Visita</button>
+    </div>
+    <div class="rapidas" data-m="llamada">
       <button class="rap" data-t="Se realizó llamada telefónica a titular, pero no contestó la llamada">📵 No contesta</button>
       <button class="rap" data-t="Se realizó llamada telefónica a titular, pero suena apagado">📴 Apagado</button>
       <button class="rap" data-t="Se realizó llamada telefónica a titular, pero informó que no cuenta con disponibilidad por el Fenómeno del Niño">🌊 Sin disponibilidad</button>
+    </div>
+    <div class="rapidas hide" data-m="visita">
+      <button class="rap" data-t="Se visitó el predio el titular, pero no se encontró a nadie, pese a las llamadas a la puerta">🚪 No se encontró</button>
+      <button class="rap" data-t="Se visitó el predio el titular, firmó ficha">✍️ Firmó ficha</button>
+      <button class="rap" data-t="Se visitó el predio el titular, existen observaciones en la ficha">📝 Obs. en ficha</button>
+      <button class="rap" data-t="Se dispuso visitar al predio el titular, pero no hay acceso físico">🚧 Sin acceso</button>
     </div>
     <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas()"></textarea>
   </div>
@@ -196,6 +209,14 @@
   }
 
   // ---------- Observaciones rápidas ----------
+  // Llamada / Visita: muestra el grupo de frases que corresponde
+  const modos = [...document.querySelectorAll('.modo')];
+  function elegirModo(m) {
+    modos.forEach(b => b.classList.toggle('sel', b.dataset.m === m));
+    document.querySelectorAll('.rapidas').forEach(d => d.classList.toggle('hide', d.dataset.m !== m));
+  }
+  modos.forEach(b => b.onclick = () => elegirModo(b.dataset.m));
+
   const rapidas = [...document.querySelectorAll('.rap')];
   const frases = rapidas.map(b => b.dataset.t);
   rapidas.forEach(b => b.onclick = () => {
@@ -394,7 +415,7 @@
     document.getElementById('obs').value = '';
     document.getElementById('buscar').value = '';
     document.getElementById('obsCard').classList.add('hide');
-    marcarRapidas(); pintarSeleccion(); pintarFotos();
+    elegirModo('llamada'); marcarRapidas(); pintarSeleccion(); pintarFotos();
   }
 </script>
 </body>
