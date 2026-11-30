@@ -21,10 +21,15 @@
   h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
   .btns{display:flex;gap:8px}
   .btn{flex:1;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:600;background:var(--pri-soft);color:var(--pri)}
-  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .thumbs:not(:empty){margin-top:8px}
+  .compacta{padding:10px 12px}
+  .compacta .btn{padding:9px;font-size:15px}
+  .h2fila{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .nfotos{text-transform:none;letter-spacing:0;font-weight:500}
   .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
   .thumb img{width:100%;height:100%;object-fit:cover}
-  .thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:26px;height:26px;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
+  .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;padding:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
   input[type=search],textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:16px;font-family:inherit;background:var(--card);color:var(--txt)}
   textarea{min-height:110px;resize:vertical}
   .muted{color:var(--mut);font-size:14px}
@@ -38,7 +43,7 @@
   .chev{color:var(--mut);flex:none;transition:transform .15s}
   .selbox.open .chev{transform:rotate(180deg)}
   .panel{margin-top:8px}
-  .items{margin-top:8px;border:1px solid var(--bd);border-radius:10px;max-height:330px;overflow:auto}
+  .items{margin-top:8px;border:1px solid var(--bd);border-radius:10px;max-height:max(330px, calc(100vh - 380px));overflow:auto}
   .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:var(--card);color:var(--txt);padding:11px 14px;font-family:inherit}
   .item:last-child{border-bottom:0}
   .item.sel{background:var(--hover)}
@@ -68,8 +73,8 @@
 <header><span class="logo"><i></i><i></i></span>Quick</header>
 <div id="cola" class="cola hide"></div>
 <main>
-  <div class="card">
-    <h2>1. Fotos</h2>
+  <div class="card compacta">
+    <h2 class="h2fila">1. Fotos <span id="nfotos" class="nfotos">Sin fotos</span></h2>
     <div class="btns">
       <button class="btn" onclick="document.getElementById('cam').click()">📸 Cámara</button>
       <button class="btn" onclick="document.getElementById('gal').click()">🖼️ Galería</button>
@@ -77,7 +82,6 @@
     <input id="cam" type="file" accept="image/*" capture="environment" class="hide">
     <input id="gal" type="file" accept="image/*" multiple class="hide">
     <div id="thumbs" class="thumbs"></div>
-    <div id="nfotos" class="muted" style="margin-top:8px">Sin fotos</div>
   </div>
 
   <div class="card">
@@ -104,10 +108,10 @@
       <button class="rap" data-t="Se realizó llamada telefónica a titular, pero informó que no cuenta con disponibilidad por el Fenómeno del Niño">🌊 Sin disponibilidad</button>
     </div>
     <div class="rapidas hide" data-m="visita">
-      <button class="rap" data-t="Se visitó el predio el titular, pero no se encontró a nadie, pese a las llamadas a la puerta">🚪 No se encontró</button>
-      <button class="rap" data-t="Se visitó el predio el titular, firmó ficha">✍️ Firmó ficha</button>
-      <button class="rap" data-t="Se visitó el predio el titular, existen observaciones en la ficha">📝 Obs. en ficha</button>
-      <button class="rap" data-t="Se dispuso visitar al predio el titular, pero no hay acceso físico">🚧 Sin acceso</button>
+      <button class="rap" data-t="Se visitó el predio del titular, pero no se encontró a nadie, pese a las llamadas a la puerta">🚪 No se encontró</button>
+      <button class="rap" data-t="Se visitó el predio del titular, firmó ficha">✍️ Firmó ficha</button>
+      <button class="rap" data-t="Se visitó el predio del titular, existen observaciones en la ficha">📝 Obs. en ficha</button>
+      <button class="rap" data-t="Se dispuso visitar el predio del titular, pero no hay acceso físico">🚧 Sin acceso</button>
     </div>
     <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas()"></textarea>
   </div>
