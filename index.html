@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fotos a Drive</title>
+<meta name="theme-color" content="#1a73e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--pri:#1a73e8;--ok:#188038;--bg:#f5f7fa;--card:#fff;--txt:#202124;--mut:#5f6368;--bd:#dadce0;--chip:#fff;--seg:#eef1f5}
+  @media (prefers-color-scheme: dark){:root{--bg:#121212;--card:#1e1e1e;--txt:#e8eaed;--mut:#9aa0a6;--bd:#3c4043;--chip:#2a2a2a;--seg:#2a2a2a}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  header{background:var(--pri);color:#fff;padding:14px 16px;font-size:18px;font-weight:600;position:sticky;top:0;z-index:5}
+  main{padding:12px 16px 110px;max-width:600px;margin:auto}
+  .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .btns{display:flex;gap:8px}
+  .btn{flex:1;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:600;background:#e8f0fe;color:var(--pri)}
+  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:26px;height:26px;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
+  input[type=search],textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:16px;font-family:inherit;background:var(--card);color:var(--txt)}
+  textarea{min-height:110px;resize:vertical}
+  .tipos{display:flex;gap:6px;margin-bottom:10px;background:var(--seg);padding:4px;border-radius:10px}
+  .tipo{flex:1;border:0;border-radius:8px;padding:11px 6px;font-size:14px;font-weight:600;background:transparent;color:var(--mut)}
+  .tipo.sel{background:var(--card);color:var(--pri);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
+  .code{border:1px solid var(--bd);background:var(--chip);color:var(--txt);border-radius:20px;padding:9px 14px;font-size:15px}
+  .code.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .muted{color:var(--mut);font-size:14px}
+  .hide{display:none!important}
+  .save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+  .save button{width:100%;max-width:600px;display:block;margin:auto;border:0;border-radius:12px;padding:17px;font-size:18px;font-weight:700;background:var(--ok);color:#fff}
+  .save button:disabled{background:#9aa0a6}
+  .toast{position:fixed;left:16px;right:16px;top:70px;padding:14px;border-radius:10px;color:#fff;font-weight:600;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<header>📷 Fotos a Drive</header>
+<main>
+  <div class="card">
+    <h2>1. Fotos</h2>
+    <div class="btns">
+      <button class="btn" onclick="document.getElementById('cam').click()">📸 Cámara</button>
+      <button class="btn" onclick="document.getElementById('gal').click()">🖼️ Galería</button>
+    </div>
+    <input id="cam" type="file" accept="image/*" capture="environment" class="hide">
+    <input id="gal" type="file" accept="image/*" multiple class="hide">
+    <div id="thumbs" class="thumbs"></div>
+    <div id="nfotos" class="muted" style="margin-top:8px">Sin fotos</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Código</h2>
+    <div id="tipos" class="tipos hide"></div>
+    <input id="buscar" type="search" placeholder="Buscar código…" oninput="pintarCodigos()">
+    <div id="codes" class="codes"><span class="muted">Cargando códigos…</span></div>
+  </div>
+
+  <div id="obsCard" class="card hide">
+    <h2>3. Observaciones – <span id="codSel"></span></h2>
+    <textarea id="obs" placeholder="Escribe tus observaciones…"></textarea>
+  </div>
+</main>
+
+<div class="save"><button id="btnSave" onclick="guardar()" disabled>SAVE</button></div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+  // URL del backend (Apps Script)
+  const API = 'https://script.google.com/macros/s/AKfycbz9J9YwUPEAlNPK0d93sdzpMCbJ1Wp1QlVq7iqXYfkYvZCgu9SU1J1nqyxZlDg_Ct-Npw/exec';
+
+  let fotos = [];          // {file, url}
+  let grupos = [];         // [{tipo, codigos}]
+  let tipoAct = 0;
+  let tipo = null;
+  let codigo = null;
+
+  // POST text/plain → sin preflight CORS
+  async function api(action, data = {}) {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action, ...data }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    return j.data;
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // Códigos (con caché local para abrir rápido)
+  try { grupos = JSON.parse(localStorage.getItem('grupos') || '[]'); } catch (e) {}
+  if (grupos.length) { pintarTipos(); pintarCodigos(); }
+  api('codigos').then(g => {
+    grupos = g; pintarTipos(); pintarCodigos();
+    try { localStorage.setItem('grupos', JSON.stringify(g)); } catch (e) {}
+  }).catch(e => { if (!grupos.length) document.getElementById('codes').innerHTML = '<span class="muted">Error: ' + e.message + '</span>'; });
+
+  // Fotos recibidas desde "Compartir"
+  (async () => {
+    if (!location.search.includes('shared=1') || !('caches' in window)) return;
+    const cache = await caches.open('compartido');
+    for (const req of await cache.keys()) {
+      const res = await cache.match(req);
+      const blob = await res.blob();
+      const f = new File([blob], 'compartida.jpg', { type: blob.type || 'image/jpeg' });
+      fotos.push({ file: f, url: URL.createObjectURL(f) });
+      await cache.delete(req);
+    }
+    history.replaceState(null, '', location.pathname);
+    pintarFotos();
+  })();
+
+  function pintarTipos() {
+    const box = document.getElementById('tipos');
+    box.innerHTML = '';
+    box.classList.toggle('hide', grupos.length < 2);
+    grupos.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.className = 'tipo' + (i === tipoAct ? ' sel' : '');
+      b.textContent = g.tipo;
+      b.onclick = () => { tipoAct = i; pintarTipos(); pintarCodigos(); };
+      box.appendChild(b);
+    });
+  }
+
+  function pintarCodigos() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase();
+    const box = document.getElementById('codes');
+    const g = grupos[tipoAct];
+    if (!g) return;
+    const lista = g.codigos.filter(c => c.toLowerCase().includes(q));
+    box.innerHTML = lista.length ? '' : '<span class="muted">Sin resultados</span>';
+    lista.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'code' + (c === codigo && g.tipo === tipo ? ' sel' : '');
+      b.textContent = c;
+      b.onclick = () => elegir(g.tipo, c);
+      box.appendChild(b);
+    });
+  }
+
+  function elegir(t, c) {
+    tipo = t; codigo = c;
+    document.getElementById('codSel').textContent = t + ': ' + c;
+    document.getElementById('obsCard').classList.remove('hide');
+    pintarCodigos();
+    validar();
+    document.getElementById('obs').focus();
+  }
+
+  ['cam', 'gal'].forEach(id => document.getElementById(id).addEventListener('change', e => {
+    [...e.target.files].forEach(f => fotos.push({ file: f, url: URL.createObjectURL(f) }));
+    e.target.value = '';
+    pintarFotos();
+  }));
+
+  function pintarFotos() {
+    const t = document.getElementById('thumbs');
+    t.innerHTML = '';
+    fotos.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb';
+      d.innerHTML = '<img src="' + f.url + '"><button>✕</button>';
+      d.querySelector('button').onclick = () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); pintarFotos(); };
+      t.appendChild(d);
+    });
+    document.getElementById('nfotos').textContent = fotos.length ? fotos.length + ' foto(s)' : 'Sin fotos';
+    validar();
+  }
+
+  function validar() {
+    document.getElementById('btnSave').disabled = !(codigo && fotos.length);
+  }
+
+  function comprimir(file) {
+    return new Promise((ok, ko) => {
+      const img = new Image();
+      const u = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, 1920 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      };
+      img.onerror = () => ko(new Error('No se pudo leer la imagen'));
+      img.src = u;
+    });
+  }
+
+  async function guardar() {
+    const btn = document.getElementById('btnSave');
+    btn.disabled = true;
+    const obs = document.getElementById('obs').value.trim();
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    const urls = [];
+    try {
+      for (let i = 0; i < fotos.length; i++) {
+        btn.textContent = 'Subiendo ' + (i + 1) + '/' + fotos.length + '…';
+        const b64 = await comprimir(fotos[i].file);
+        urls.push(await api('foto', { codigo, nombre: codigo + '_' + stamp + '_' + (i + 1) + '.jpg', base64: b64, mime: 'image/jpeg' }));
+      }
+      btn.textContent = 'Guardando registro…';
+      await api('registro', { tipo, codigo, observaciones: obs, urls });
+      toast('✅ Guardado en carpeta ' + codigo, true);
+      reset();
+    } catch (e) {
+      toast('❌ Error: ' + (e.message || e), false);
+    }
+    btn.textContent = 'SAVE';
+    validar();
+  }
+
+  function reset() {
+    fotos.forEach(f => URL.revokeObjectURL(f.url));
+    fotos = []; codigo = null; tipo = null;
+    document.getElementById('obs').value = '';
+    document.getElementById('buscar').value = '';
+    document.getElementById('obsCard').classList.add('hide');
+    pintarFotos(); pintarCodigos();
+  }
+
+  function toast(msg, ok) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = ok ? '#188038' : '#d93025';
+    t.classList.remove('hide');
+    setTimeout(() => t.classList.add('hide'), 3500);
+  }
+</script>
+</body>
+</html>
