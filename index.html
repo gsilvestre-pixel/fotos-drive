@@ -35,7 +35,7 @@
   .selbox.open{border-color:var(--pri)}
   .selbox .txt{flex:1;min-width:0}
   .ph{color:var(--mut);font-size:16px}
-  .chev{color:var(--mut);font-size:18px;transition:transform .15s}
+  .chev{color:var(--mut);flex:none;transition:transform .15s}
   .selbox.open .chev{transform:rotate(180deg)}
   .panel{margin-top:8px}
   .items{margin-top:8px;border:1px solid var(--bd);border-radius:10px;max-height:330px;overflow:auto}
@@ -81,7 +81,7 @@
     <h2>2. Código</h2>
     <div id="selBox" class="selbox" onclick="toggleLista()">
       <div id="selTxt" class="txt"><span class="ph">Cargando códigos…</span></div>
-      <span class="chev">⌄</span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div id="panel" class="panel hide">
       <input id="buscar" type="search" placeholder="Buscar por código o ficha…" oninput="pintarLista()" autocomplete="off">
