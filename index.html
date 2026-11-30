@@ -178,11 +178,11 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
   // Códigos (con caché local para abrir rápido)
-  try { grupos = JSON.parse(localStorage.getItem('grupos') || '[]'); } catch (e) {}
+  try { grupos = JSON.parse(localStorage.getItem('grupos2') || '[]'); } catch (e) {}
   if (grupos.length) { pintarTipos(); pintarCodigos(); }
   api('codigos').then(g => {
     grupos = g; pintarTipos(); pintarCodigos();
-    try { localStorage.setItem('grupos', JSON.stringify(g)); } catch (e) {}
+    try { localStorage.setItem('grupos2', JSON.stringify(g)); } catch (e) {}
   }).catch(e => { if (!grupos.length) document.getElementById('codes').innerHTML = '<span class="muted">Error: ' + e.message + '</span>'; });
 
   // Fotos recibidas desde "Compartir"
