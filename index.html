@@ -141,7 +141,7 @@
   }
   function despertar() { if (Date.now() - ultimaLlamada > 90000) api('ping').catch(() => {}); }
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', { updateViaCache: 'none' });
 
   // ---------- Códigos ----------
   function construirFilas() {
