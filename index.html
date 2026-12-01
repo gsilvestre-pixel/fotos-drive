@@ -360,7 +360,8 @@
         mostrarOk('✅ Guardado en Drive: ' + j.codigo + ' (' + j.urls.length + ' foto' + (j.urls.length > 1 ? 's' : '') + ')');
       }
     } catch (e) {
-      ultimoError = navigator.onLine ? (e.message || String(e)) : 'Sin conexión';
+      // Falta de señal ≠ error real
+      ultimoError = (!navigator.onLine || e instanceof TypeError) ? 'SIN_SEÑAL' : (e.message || String(e));
       reintento = setTimeout(procesarCola, 20000);
     } finally {
       corriendo = false; estadoCola();
@@ -381,7 +382,9 @@
     if (aviso) { el.classList.add('err'); el.textContent = aviso; return; }
     if (jobs.length) {
       const fotosPend = jobs.reduce((n, j) => n + j.urls.filter(u => !u).length, 0);
-      if (ultimoError) {
+      if (ultimoError === 'SIN_SEÑAL') {
+        el.textContent = '📶 Sin señal · ' + jobs.length + ' envío(s) guardados en el celular. Se subirán solos al volver el internet (mantén Quick abierta)';
+      } else if (ultimoError) {
         el.classList.add('err');
         el.textContent = '⚠️ ' + ultimoError + ' · ' + jobs.length + ' envío(s) en cola, se reintentará solo';
       } else {
