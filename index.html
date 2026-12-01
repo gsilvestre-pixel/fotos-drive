@@ -331,7 +331,19 @@
   let corriendo = false, reintento = null, ultimoError = '';
   let msgOk = '', msgOkTimer = null;
 
-  async function procesarCola() {
+  // Solo UNA ventana de la app procesa la cola a la vez (p. ej. al abrir desde "Compartir")
+  function procesarCola() {
+    if (corriendo) return;
+    if (navigator.locks) {
+      return navigator.locks.request('quick-cola', { ifAvailable: true }, async lock => {
+        if (!lock) { clearTimeout(reintento); reintento = setTimeout(procesarCola, 15000); return; }
+        await procesarColaExclusivo();
+      });
+    }
+    return procesarColaExclusivo();
+  }
+
+  async function procesarColaExclusivo() {
     if (corriendo) return;
     corriendo = true; clearTimeout(reintento); ultimoError = '';
     try {
@@ -343,7 +355,7 @@
           j.urls[i] = await api('foto', { folderId: j.folderId, nombre: j.codigo + '_' + j.stamp + '_' + (i + 1) + '.jpg', base64, mime: 'image/jpeg' });
           await colaPut(j); estadoCola();
         });
-        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId });
+        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id });
         await colaDel(j.id);
         mostrarOk('✅ Guardado en Drive: ' + j.codigo + ' (' + j.urls.length + ' foto' + (j.urls.length > 1 ? 's' : '') + ')');
       }
