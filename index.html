@@ -52,6 +52,12 @@
   .mas{padding:10px 14px;color:var(--mut);font-size:13px;text-align:center}
 
   /* Observaciones rápidas */
+  .resultados{display:flex;gap:8px}
+  .res{flex:1;border:2px solid var(--bd);background:var(--card);color:var(--txt);border-radius:12px;padding:14px 8px;font-size:17px;font-weight:700;font-family:inherit}
+  .res.si.sel{border-color:#188038;background:#e6f4ea;color:#137333}
+  .res.no.sel{border-color:#d93025;background:#fce8e6;color:#a50e0e}
+  .req{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+  .req.obl{color:#a50e0e}
   .modos{display:flex;gap:6px;margin-bottom:10px;background:var(--bg);padding:4px;border-radius:10px}
   .modo{flex:1;border:0;border-radius:8px;padding:10px 6px;font-size:15px;font-weight:600;background:transparent;color:var(--mut);font-family:inherit}
   .modo.sel{background:var(--pri);color:#fff}
@@ -96,8 +102,16 @@
     </div>
   </div>
 
+  <div id="resCard" class="card hide">
+    <h2>3. Resultado</h2>
+    <div class="resultados">
+      <button class="res si" data-r="FIRMÓ">✅ Firmó</button>
+      <button class="res no" data-r="NO FIRMÓ">❌ No firmó</button>
+    </div>
+  </div>
+
   <div id="obsCard" class="card hide">
-    <h2>3. Observaciones</h2>
+    <h2>4. Observaciones <span id="obsReq" class="req"></span></h2>
     <div class="modos">
       <button class="modo sel" data-m="llamada">📞 Llamada</button>
       <button class="modo" data-m="visita">🏠 Visita</button>
@@ -113,7 +127,7 @@
       <button class="rap" data-t="Se visitó el predio del titular, existen observaciones en la ficha">📝 Obs. en ficha</button>
       <button class="rap" data-t="Se dispuso visitar el predio del titular, pero no hay acceso físico">🚧 Sin acceso</button>
     </div>
-    <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas()"></textarea>
+    <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas(); validar()"></textarea>
   </div>
 </main>
 
@@ -128,6 +142,7 @@
   let grupos = [];         // [{tipo, codigos, principal}] desde la hoja
   let filas = [];          // [{c: CODIGO, f: FICHA, k: texto de búsqueda}]
   let elegido = null;      // {c, f, tipo}
+  let resultado = null;    // 'FIRMÓ' | 'NO FIRMÓ'
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   // ---------- API ----------
@@ -207,7 +222,7 @@
     pintarSeleccion();
     toggleLista(false);
     document.getElementById('buscar').value = '';
-    document.getElementById('obsCard').classList.remove('hide');
+    document.getElementById('resCard').classList.remove('hide');
     validar();
     despertar();
   }
@@ -229,9 +244,27 @@
     // Reemplaza si está vacío o es otra frase rápida; si escribió algo propio, la agrega
     ta.value = (!actual || frases.includes(actual)) ? b.dataset.t : actual + '\n' + b.dataset.t;
     marcarRapidas();
+    validar();
     ta.focus();
     ta.setSelectionRange(ta.value.length, ta.value.length);
   });
+
+  // Resultado: FIRMÓ → observaciones opcionales · NO FIRMÓ → obligatorias
+  const botonesRes = [...document.querySelectorAll('.res')];
+  botonesRes.forEach(b => b.onclick = () => elegirResultado(b.dataset.r));
+  function elegirResultado(r) {
+    resultado = r;
+    botonesRes.forEach(b => b.classList.toggle('sel', b.dataset.r === r));
+    const req = document.getElementById('obsReq');
+    if (r) {
+      document.getElementById('obsCard').classList.remove('hide');
+      req.textContent = r === 'FIRMÓ' ? '(opcional)' : '(obligatorio)';
+      req.className = 'req' + (r === 'FIRMÓ' ? '' : ' obl');
+    } else {
+      document.getElementById('obsCard').classList.add('hide');
+    }
+    validar();
+  }
   function marcarRapidas() {
     const v = document.getElementById('obs').value;
     rapidas.forEach(b => b.classList.toggle('sel', v.includes(b.dataset.t)));
@@ -273,7 +306,9 @@
   }
 
   function validar() {
-    document.getElementById('btnSave').disabled = !(elegido && fotos.length);
+    const obsOk = resultado === 'FIRMÓ' ||
+      (resultado === 'NO FIRMÓ' && !!document.getElementById('obs').value.trim());
+    document.getElementById('btnSave').disabled = !(elegido && fotos.length && obsOk);
   }
 
   // Reduce a máx 1600px y JPEG 75% → Blob liviano
@@ -355,7 +390,7 @@
           j.urls[i] = await api('foto', { folderId: j.folderId, nombre: j.codigo + '_' + j.stamp + '_' + (i + 1) + '.jpg', base64, mime: 'image/jpeg' });
           await colaPut(j); estadoCola();
         });
-        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id });
+        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id, resultado: j.resultado || '' });
         await colaDel(j.id);
         mostrarOk('✅ Guardado en Drive: ' + j.codigo + ' (' + j.urls.length + ' foto' + (j.urls.length > 1 ? 's' : '') + ')');
       }
@@ -412,7 +447,7 @@
       const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
       await colaPut({
         id: stamp + '_' + Math.random().toString(36).slice(2, 7),
-        tipo: elegido.tipo, codigo: elegido.c, ficha: elegido.f, stamp,
+        tipo: elegido.tipo, codigo: elegido.c, ficha: elegido.f, stamp, resultado,
         obs: document.getElementById('obs').value.trim(),
         fotos: blobs,
         urls: blobs.map(() => null),
@@ -433,7 +468,8 @@
     fotos = []; elegido = null;
     document.getElementById('obs').value = '';
     document.getElementById('buscar').value = '';
-    document.getElementById('obsCard').classList.add('hide');
+    document.getElementById('resCard').classList.add('hide');
+    elegirResultado(null);
     elegirModo('llamada'); marcarRapidas(); pintarSeleccion(); pintarFotos();
   }
 </script>
