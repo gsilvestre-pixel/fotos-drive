@@ -15,7 +15,12 @@
   body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
   header{background:var(--pri);color:#fff;padding:14px 16px;font-size:18px;font-weight:600;position:sticky;top:0;z-index:5}
   .logo{display:inline-flex;gap:5px;vertical-align:middle;margin-right:10px}
+  .logo{cursor:pointer;-webkit-tap-highlight-color:transparent;padding:6px;margin:-6px 4px -6px -6px}
   .logo i{width:11px;height:11px;border-radius:50%;background:#fff;display:block}
+  .logo.parpadea i{animation:parpadeo .45s ease-in-out 2}
+  .logo.parpadea i:nth-child(2){animation-delay:.12s}
+  @keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.15}}
+  @media (prefers-reduced-motion:reduce){.logo.parpadea i{animation:none}}
   main{padding:12px 16px 110px;max-width:600px;margin:auto}
   .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
@@ -70,7 +75,22 @@
 </style>
 </head>
 <body>
-<header><span class="logo"><i></i><i></i></span>Quick</header>
+<header><span class="logo" id="logo" role="img" aria-label="Quick"><i></i><i></i></span>Quick</header>
+<script>
+  // Los dos puntitos parpadean 2 veces al entrar y cada vez que se tocan (solo animación, no recarga nada)
+  (function () {
+    const logo = document.getElementById('logo');
+    function parpadear() {
+      logo.classList.remove('parpadea');
+      void logo.offsetWidth;              // reinicia la animación aunque se toque seguido
+      logo.classList.add('parpadea');
+    }
+    logo.addEventListener('animationend', e => { if (e.target === logo.lastElementChild) logo.classList.remove('parpadea'); });
+    logo.addEventListener('click', parpadear);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) parpadear(); });
+    parpadear();
+  })();
+</script>
 <div id="cola" class="cola hide"></div>
 <main>
   <div class="card compacta">
