@@ -80,7 +80,7 @@
 <div id="cola" class="cola hide"></div>
 <main>
   <div class="card compacta">
-    <h2 class="h2fila">1. Fotos <span id="nfotos" class="nfotos">Sin fotos</span></h2>
+    <h2 class="h2fila">1. Fotos (opcional) <span id="nfotos" class="nfotos">Sin fotos</span></h2>
     <div class="btns">
       <button class="btn" onclick="document.getElementById('cam').click()">📸 Cámara</button>
       <button class="btn" onclick="document.getElementById('gal').click()">🖼️ Galería</button>
@@ -102,16 +102,8 @@
     </div>
   </div>
 
-  <div id="resCard" class="card hide">
-    <h2>3. Resultado</h2>
-    <div class="resultados">
-      <button class="res si" data-r="FIRMÓ">✅ Firmó</button>
-      <button class="res no" data-r="NO FIRMÓ">❌ No firmó</button>
-    </div>
-  </div>
-
   <div id="obsCard" class="card hide">
-    <h2>4. Observaciones <span id="obsReq" class="req"></span></h2>
+    <h2>3. Gestión realizada <span id="obsReq" class="req"></span></h2>
     <div class="modos">
       <button class="modo sel" data-m="llamada">📞 Llamada</button>
       <button class="modo" data-m="visita">🏠 Visita</button>
@@ -127,7 +119,16 @@
       <button class="rap" data-t="Se visitó el predio del titular, existen observaciones en la ficha">📝 Obs. en ficha</button>
       <button class="rap" data-t="Se dispuso visitar el predio del titular, pero no hay acceso físico">🚧 Sin acceso</button>
     </div>
-    <textarea id="obs" placeholder="Escribe tus observaciones…" oninput="marcarRapidas(); validar()"></textarea>
+    <textarea id="obs" placeholder="Describe la gestión realizada…" oninput="marcarRapidas(); validar()"></textarea>
+  </div>
+
+  <div id="resCard" class="card hide">
+    <h2>4. Resultado</h2>
+    <div class="resultados">
+      <button class="res si" data-r="FIRMÓ">✅ Firmó</button>
+      <button class="res no" data-r="NO FIRMÓ">❌ No firmó</button>
+    </div>
+    <div id="resAyuda" class="muted" style="margin-top:8px"></div>
   </div>
 </main>
 
@@ -222,6 +223,7 @@
     pintarSeleccion();
     toggleLista(false);
     document.getElementById('buscar').value = '';
+    document.getElementById('obsCard').classList.remove('hide');
     document.getElementById('resCard').classList.remove('hide');
     validar();
     despertar();
@@ -256,13 +258,8 @@
     resultado = r;
     botonesRes.forEach(b => b.classList.toggle('sel', b.dataset.r === r));
     const req = document.getElementById('obsReq');
-    if (r) {
-      document.getElementById('obsCard').classList.remove('hide');
-      req.textContent = r === 'FIRMÓ' ? '(opcional)' : '(obligatorio)';
-      req.className = 'req' + (r === 'FIRMÓ' ? '' : ' obl');
-    } else {
-      document.getElementById('obsCard').classList.add('hide');
-    }
+    req.textContent = r === 'NO FIRMÓ' ? '(obligatorio)' : r === 'FIRMÓ' ? '(opcional)' : '';
+    req.className = 'req' + (r === 'NO FIRMÓ' ? ' obl' : '');
     validar();
   }
   function marcarRapidas() {
@@ -306,9 +303,13 @@
   }
 
   function validar() {
-    const obsOk = resultado === 'FIRMÓ' ||
-      (resultado === 'NO FIRMÓ' && !!document.getElementById('obs').value.trim());
-    document.getElementById('btnSave').disabled = !(elegido && fotos.length && obsOk);
+    // FIRMÓ: basta el código.  NO FIRMÓ: además la gestión escrita.  Fotos siempre opcionales.
+    const gestion = !!document.getElementById('obs').value.trim();
+    const ok = !!elegido && (resultado === 'FIRMÓ' || (resultado === 'NO FIRMÓ' && gestion));
+    document.getElementById('btnSave').disabled = !ok;
+    const ayuda = document.getElementById('resAyuda');
+    if (ayuda) ayuda.textContent = !resultado ? 'Marca el resultado para guardar.'
+      : (resultado === 'NO FIRMÓ' && !gestion) ? 'Para "No firmó" completa la gestión realizada (punto 3).' : '';
   }
 
   // Reduce a máx 1600px y JPEG 75% → Blob liviano
@@ -392,7 +393,8 @@
         });
         await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id, resultado: j.resultado || '' });
         await colaDel(j.id);
-        mostrarOk('✅ Guardado en Drive: ' + j.codigo + ' (' + j.urls.length + ' foto' + (j.urls.length > 1 ? 's' : '') + ')');
+        const n = j.urls.length;
+        mostrarOk('✅ Guardado: ' + j.codigo + (j.resultado ? ' · ' + j.resultado : '') + ' (' + (n ? n + ' foto' + (n > 1 ? 's' : '') : 'sin fotos') + ')');
       }
     } catch (e) {
       // Falta de señal ≠ error real
@@ -469,6 +471,7 @@
     document.getElementById('obs').value = '';
     document.getElementById('buscar').value = '';
     document.getElementById('resCard').classList.add('hide');
+    document.getElementById('obsCard').classList.add('hide');
     elegirResultado(null);
     elegirModo('llamada'); marcarRapidas(); pintarSeleccion(); pintarFotos();
   }
