@@ -52,12 +52,6 @@
   .mas{padding:10px 14px;color:var(--mut);font-size:13px;text-align:center}
 
   /* Observaciones rápidas */
-  .resultados{display:flex;gap:8px}
-  .res{flex:1;border:2px solid var(--bd);background:var(--card);color:var(--txt);border-radius:12px;padding:14px 8px;font-size:17px;font-weight:700;font-family:inherit}
-  .res.si.sel{border-color:#188038;background:#e6f4ea;color:#137333}
-  .res.no.sel{border-color:#d93025;background:#fce8e6;color:#a50e0e}
-  .req{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
-  .req.obl{color:#a50e0e}
   .modos{display:flex;gap:6px;margin-bottom:10px;background:var(--bg);padding:4px;border-radius:10px}
   .modo{flex:1;border:0;border-radius:8px;padding:10px 6px;font-size:15px;font-weight:600;background:transparent;color:var(--mut);font-family:inherit}
   .modo.sel{background:var(--pri);color:#fff}
@@ -103,7 +97,7 @@
   </div>
 
   <div id="obsCard" class="card hide">
-    <h2>3. Gestión realizada <span id="obsReq" class="req"></span></h2>
+    <h2>3. Gestión realizada</h2>
     <div class="modos">
       <button class="modo sel" data-m="llamada">📞 Llamada</button>
       <button class="modo" data-m="visita">🏠 Visita</button>
@@ -120,15 +114,7 @@
       <button class="rap" data-t="Se dispuso visitar el predio del titular, pero no hay acceso físico">🚧 Sin acceso</button>
     </div>
     <textarea id="obs" placeholder="Describe la gestión realizada…" oninput="marcarRapidas(); validar()"></textarea>
-  </div>
-
-  <div id="resCard" class="card hide">
-    <h2>4. Resultado</h2>
-    <div class="resultados">
-      <button class="res si" data-r="FIRMÓ">✅ Firmó</button>
-      <button class="res no" data-r="NO FIRMÓ">❌ No firmó</button>
-    </div>
-    <div id="resAyuda" class="muted" style="margin-top:8px"></div>
+    <div id="ayuda" class="muted" style="margin-top:6px"></div>
   </div>
 </main>
 
@@ -143,7 +129,6 @@
   let grupos = [];         // [{tipo, codigos, principal}] desde la hoja
   let filas = [];          // [{c: CODIGO, f: FICHA, k: texto de búsqueda}]
   let elegido = null;      // {c, f, tipo}
-  let resultado = null;    // 'FIRMÓ' | 'NO FIRMÓ'
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   // ---------- API ----------
@@ -224,7 +209,6 @@
     toggleLista(false);
     document.getElementById('buscar').value = '';
     document.getElementById('obsCard').classList.remove('hide');
-    document.getElementById('resCard').classList.remove('hide');
     validar();
     despertar();
   }
@@ -251,17 +235,6 @@
     ta.setSelectionRange(ta.value.length, ta.value.length);
   });
 
-  // Resultado: FIRMÓ → observaciones opcionales · NO FIRMÓ → obligatorias
-  const botonesRes = [...document.querySelectorAll('.res')];
-  botonesRes.forEach(b => b.onclick = () => elegirResultado(b.dataset.r));
-  function elegirResultado(r) {
-    resultado = r;
-    botonesRes.forEach(b => b.classList.toggle('sel', b.dataset.r === r));
-    const req = document.getElementById('obsReq');
-    req.textContent = r === 'NO FIRMÓ' ? '(obligatorio)' : r === 'FIRMÓ' ? '(opcional)' : '';
-    req.className = 'req' + (r === 'NO FIRMÓ' ? ' obl' : '');
-    validar();
-  }
   function marcarRapidas() {
     const v = document.getElementById('obs').value;
     rapidas.forEach(b => b.classList.toggle('sel', v.includes(b.dataset.t)));
@@ -303,13 +276,12 @@
   }
 
   function validar() {
-    // FIRMÓ: basta el código.  NO FIRMÓ: además la gestión escrita.  Fotos siempre opcionales.
+    // Código + (al menos una foto o la gestión escrita). Fotos opcionales.
     const gestion = !!document.getElementById('obs').value.trim();
-    const ok = !!elegido && (resultado === 'FIRMÓ' || (resultado === 'NO FIRMÓ' && gestion));
+    const ok = !!elegido && (gestion || fotos.length > 0);
     document.getElementById('btnSave').disabled = !ok;
-    const ayuda = document.getElementById('resAyuda');
-    if (ayuda) ayuda.textContent = !resultado ? 'Marca el resultado para guardar.'
-      : (resultado === 'NO FIRMÓ' && !gestion) ? 'Para "No firmó" completa la gestión realizada (punto 3).' : '';
+    const ayuda = document.getElementById('ayuda');
+    if (ayuda) ayuda.textContent = (elegido && !ok) ? 'Escribe la gestión realizada (o agrega una foto) para guardar.' : '';
   }
 
   // Reduce a máx 1600px y JPEG 75% → Blob liviano
@@ -391,10 +363,10 @@
           j.urls[i] = await api('foto', { folderId: j.folderId, nombre: j.codigo + '_' + j.stamp + '_' + (i + 1) + '.jpg', base64, mime: 'image/jpeg' });
           await colaPut(j); estadoCola();
         });
-        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id, resultado: j.resultado || '' });
+        await api('registro', { tipo: j.tipo, codigo: j.codigo, ficha: j.ficha || '', observaciones: j.obs, urls: j.urls, folderId: j.folderId, idEnvio: j.id });
         await colaDel(j.id);
         const n = j.urls.length;
-        mostrarOk('✅ Guardado: ' + j.codigo + (j.resultado ? ' · ' + j.resultado : '') + ' (' + (n ? n + ' foto' + (n > 1 ? 's' : '') : 'sin fotos') + ')');
+        mostrarOk('✅ Guardado: ' + j.codigo + ' (' +(n ? n + ' foto' + (n > 1 ? 's' : '') : 'sin fotos') + ')');
       }
     } catch (e) {
       // Falta de señal ≠ error real
@@ -449,7 +421,7 @@
       const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
       await colaPut({
         id: stamp + '_' + Math.random().toString(36).slice(2, 7),
-        tipo: elegido.tipo, codigo: elegido.c, ficha: elegido.f, stamp, resultado,
+        tipo: elegido.tipo, codigo: elegido.c, ficha: elegido.f, stamp,
         obs: document.getElementById('obs').value.trim(),
         fotos: blobs,
         urls: blobs.map(() => null),
@@ -470,9 +442,7 @@
     fotos = []; elegido = null;
     document.getElementById('obs').value = '';
     document.getElementById('buscar').value = '';
-    document.getElementById('resCard').classList.add('hide');
     document.getElementById('obsCard').classList.add('hide');
-    elegirResultado(null);
     elegirModo('llamada'); marcarRapidas(); pintarSeleccion(); pintarFotos();
   }
 </script>
