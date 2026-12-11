@@ -80,12 +80,14 @@
   // Los dos puntitos parpadean 2 veces al entrar y cada vez que se tocan (solo animación, no recarga nada)
   (function () {
     const logo = document.getElementById('logo');
+    let t;
     function parpadear() {
+      clearTimeout(t);
       logo.classList.remove('parpadea');
       void logo.offsetWidth;              // reinicia la animación aunque se toque seguido
       logo.classList.add('parpadea');
+      t = setTimeout(() => logo.classList.remove('parpadea'), 1100);
     }
-    logo.addEventListener('animationend', e => { if (e.target === logo.lastElementChild) logo.classList.remove('parpadea'); });
     logo.addEventListener('click', parpadear);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) parpadear(); });
     parpadear();
